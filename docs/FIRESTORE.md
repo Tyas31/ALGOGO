@@ -113,6 +113,8 @@ Validasi progres mengatasi daftar level kosong secara khusus, karena operasi sli
   jika minimal 11 dari 15 soal benar. Nilai di bawahnya tetap dicatat sebagai percobaan,
   dengan 0 XP tambahan, dan Ujian Master tidak membuka lencana.
   Layar hasil menyarankan level yang perlu diulas berdasarkan soal yang salah.
+- Soal yang dijawab salah wajib diulang sampai benar sebelum nilai disimpan; nilai dan XP
+  tetap dihitung dari jawaban pertama. Keluar di tengah kuis berarti nilai tidak tersimpan.
 - Kuis ulang disimpan sebagai percobaan baru dengan 0 XP tambahan. Mencoba ulang
   penyimpanan setelah gangguan koneksi memakai ID percobaan yang sama agar tidak ganda.
 - Hasil kuis, progres, dan peringkat diperbarui dalam transaksi yang sama.

@@ -34,3 +34,38 @@ test('curriculum seed preserves admin questions and recomputes counts without du
   assert.equal(result[0].data.nextAdminQuestionId, 1000);
   assert.deepEqual(preserveAdminQuestions(documents, existing), result);
 });
+
+test('seed keeps questions edited or deleted by an admin', () => {
+  const documents = [
+    { path: 'levels/2', data: { questionCount: 3 } },
+    { path: 'levels/2/questions/1', data: { id: 1, title: 'MD 1' } },
+    { path: 'levels/2/questions/2', data: { id: 2, title: 'MD 2' } },
+    { path: 'levels/2/questions/3', data: { id: 3, title: 'MD 3' } },
+  ];
+  const existing = [
+    { path: 'levels/2', data: { questionCount: 3, deletedQuestionIds: [3], nextAdminQuestionId: 1000 } },
+    { path: 'levels/2/questions/1', data: { id: 1, title: 'MD 1' } },
+    { path: 'levels/2/questions/2', data: { id: 2, title: 'Diubah admin', source: 'admin' } },
+    { path: 'levels/2/questions/1000', data: { id: 1000, title: 'Baru', source: 'admin' } },
+  ];
+  const result = preserveAdminQuestions(documents, existing);
+  assert.deepEqual(result.map((item) => item.path), ['levels/2', 'levels/2/questions/1']);
+  assert.equal(result[0].data.questionCount, 3); // MD 1 + soal diubah + soal baru; soal 3 tetap terhapus
+  assert.deepEqual(result[0].data.deletedQuestionIds, [3]);
+  assert.equal(result[0].data.nextAdminQuestionId, 1000);
+});
+
+test('admin form round-trips existing questions and builds valid drafts', () => {
+  const { formFromQuestion, draftFromForm, emptyForm } = loadService('lib/admin-question');
+  const { CURRICULUM } = loadService('data/curriculum');
+  for (const level of CURRICULUM) for (const question of level.questions) {
+    const draft = draftFromForm(formFromQuestion(question), question);
+    assert.equal(validateQuestionDraft(draft), draft, `${level.id}/${question.id}`);
+    if (question.type === 'order') assert.deepEqual(draft.stepItems, question.stepItems);
+    if (question.type === 'write') assert.deepEqual(draft.acceptedAnswers ?? [draft.correctAnswer], question.acceptedAnswers ?? [question.correctAnswer]);
+    assert.deepEqual(draft.explanation, question.explanation);
+  }
+  const order = draftFromForm({ ...emptyForm('order'), title: 'T', prompt: 'P', answer: 'a = 1\nprint(a)\nprint(a)', explanationCorrect: 'ok' });
+  assert.deepEqual([...order.stepItems].sort(), ['a = 1', 'print(a)', 'print(a)']);
+  assert.throws(() => validateQuestionDraft({ ...valid, type: 'output', codeSnippet: undefined }), /tebak output/);
+});

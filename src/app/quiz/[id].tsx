@@ -184,15 +184,6 @@ function QuizContent({ level, onRetry }: { level: LevelData; onRetry: () => void
           <View style={styles.footerContainer}>
             {saveError && <Text accessibilityRole="alert" color="danger" style={styles.centerText}>{saveError}</Text>}
             <Button label="Ulangi Soal" disabled={saving} onPress={startReview} />
-            <Pressable
-              accessibilityRole="button"
-              disabled={saving}
-              onPress={() => { playSound('tap'); saveResult(); }}
-              style={({ pressed }) => [styles.skipLink, pressed && styles.pressed]}>
-              <Text variant="label" color="inkSoft">
-                {saving ? 'Menyimpan...' : 'Lewati, lihat hasil'}
-              </Text>
-            </Pressable>
           </View>
         }>
         <View style={styles.resultBody}>
@@ -202,12 +193,12 @@ function QuizContent({ level, onRetry }: { level: LevelData; onRetry: () => void
               Yuk, ulangi soal yang belum tepat!
             </Text>
             <Text color="inkSoft" style={styles.centerText}>
-              Ada {missed.length} soal yang tadi belum tepat. Kerjakan sekali lagi supaya kamu makin paham.
+              Ada {missed.length} soal yang belum tepat. Jawab sampai benar dulu, baru nilaimu tersimpan.
             </Text>
           </View>
           <View style={styles.reviewNote}>
             <Text variant="caption" color="inkSoft" style={styles.centerText}>
-              Tenang, skor dan XP tetap dihitung dari jawaban pertamamu ({score}/{totalQuestions}).
+              Nilai dan XP dihitung dari jawaban pertamamu ({score}/{totalQuestions}) dan disimpan setelah semua soal terjawab benar.
             </Text>
           </View>
         </View>
@@ -447,10 +438,6 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: Colors.line,
-  },
-  skipLink: {
-    alignSelf: 'center',
-    paddingVertical: Spacing[1],
   },
   quizBody: {
     gap: Spacing[3],

@@ -15,6 +15,7 @@ import { DataState } from '@/components/data-state';
 import { Colors } from '@/constants/theme';
 import { AuthProvider, useAuth } from '@/hooks/use-auth';
 import { ProgressProvider, useProgress } from '@/hooks/use-progress';
+import { preloadSounds } from '@/lib/sounds';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -41,6 +42,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (!fontsReady) return;
     SplashScreen.hideAsync();
+    preloadSounds();
     const timer = setTimeout(() => setBooting(false), BOOT_DURATION);
     return () => clearTimeout(timer);
   }, [fontsReady]);

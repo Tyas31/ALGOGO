@@ -25,27 +25,43 @@ dipertahankan, lalu hasil pemberian peran diperiksa kembali. Akun harus sudah
 terdaftar dan tidak sedang dinonaktifkan. Kredensial pengelola tidak dimasukkan
 ke aplikasi atau Git. Muat ulang aplikasi atau login kembali setelah perubahan role.
 
-## Menambah soal
+## Bank Soal (lihat, tambah, ubah, hapus)
 
-Form mendukung pilihan ganda, isi bagian kosong, susun kode, tebak output, dan
-tulis kode. Kunci jawaban dan pembahasan wajib diisi; untuk ujian diperlukan juga
-level ulasan. Baris kode pada soal susun kode diacak dan duplikat baris dipertahankan.
+Tab **Bank Soal** menampilkan semua soal pada satu level, baik soal bawaan dari
+`Materi-Soal-Algogo.md` maupun soal tambahan admin. Pindah level dengan tombol ‹ ›.
+Setiap kartu menunjukkan nomor, jenis, judul, cuplikan pertanyaan, dan label
+**Bawaan materi**, **Diubah admin**, atau **Tambahan admin**.
 
-Soal disimpan dalam `levels/{id}/questions/{idSoal}` dengan `source: 'admin'`,
-identitas pembuat, waktu server, dan ID mulai dari 1000. Soal bawaan MD memakai ID
-di bawah 1000. Transaksi yang sama memperbarui `questionCount` dan penghitung ID
-admin. Firestore Rules memeriksa claim serta pasangan penulisan soal/metadata;
-pengguna biasa tidak dapat menambahkan soal atau mengubah metadata level.
+- **Tambah Soal Baru**: pilih jenis soal, lalu isi formulir. Setiap kolom punya
+  keterangan pengisian dan contoh sesuai jenis soal.
+- **Ubah**: membuka formulir berisi data soal. Jenis soal tidak dapat diganti.
+- **Hapus**: ketuk dua kali untuk konfirmasi. Level latihan minimal 1 soal; ujian minimal
+  sebanyak batas lulus (7, 7, dan 11 soal).
 
-Seluruh soal tambahan ikut dikerjakan pada kuis level tersebut. Validasi hasil
-membaca jumlah soal terbaru dari metadata server. XP per level dan batas jumlah
-jawaban benar untuk lulus ujian tetap mengikuti kurikulum. Jika soal ditambahkan
-saat peserta sedang mengerjakan kuis lama, peserta perlu memuat ulang materi dan
-memulai kuis kembali untuk memakai daftar soal terbaru.
+Aturan pengisian:
 
-`firebase:seed` mempertahankan soal berlabel admin, menggabungkan jumlahnya dengan
-jumlah soal bawaan MD, dan mempertahankan penghitung ID. Unggahan materi berikutnya
-tidak menghapus soal tambahan admin atau menghitungnya dua kali.
+| Jenis | Kolom wajib |
+| --- | --- |
+| Pilihan ganda | 2–8 pilihan (satu per baris); kunci sama persis dengan salah satu pilihan |
+| Isi bagian kosong | Kode dengan `___`; 2–12 chip; kunci sama persis dengan salah satu chip |
+| Susun kode | Baris dalam urutan benar (2–20 baris); aplikasi mengacaknya sendiri |
+| Tebak output | Kode yang ditebak; 2–8 pilihan hasil; kunci sama persis dengan salah satu pilihan |
+| Tulis kode | Kunci kode yang dapat dinilai otomatis; beberapa jawaban dipisah baris `---` |
+
+Semua jenis membutuhkan judul (≤ 200 karakter), pertanyaan, dan pembahasan jika benar.
+Pembahasan jika salah boleh kosong (memakai pembahasan benar). Soal ujian juga membutuhkan
+level ulasan (1–30, dipisah koma).
+
+Penyimpanan memakai transaksi Firestore. Soal baru memakai ID mulai 1000 dan menambah
+`questionCount`. Soal yang diubah ditandai `source: 'admin'`. Soal yang dihapus mengurangi
+`questionCount` dan ID-nya dicatat di `deletedQuestionIds` level. Firestore Rules memeriksa
+claim admin, isi soal, dan pasangan perubahan soal/metadata level.
+
+Perubahan langsung dipakai pada kuis level tersebut. XP per level dan batas lulus ujian tetap
+mengikuti kurikulum. Siswa yang sedang mengerjakan kuis lama perlu memulai kuis kembali.
+
+`firebase:seed` tidak menimpa perubahan admin: soal bertanda `source: 'admin'` dipertahankan,
+soal di `deletedQuestionIds` tidak dibuat ulang, dan `questionCount` dihitung ulang.
 
 ## Melihat nilai
 

@@ -16,21 +16,40 @@ export type SoundName = keyof typeof SOURCES;
 const players = new Map<SoundName, AudioPlayer>();
 let audioModeReady = false;
 
+function setupAudioMode() {
+  if (audioModeReady) return;
+  audioModeReady = true;
+  // Efek suara mengikuti volume media. Dengan playsInSilentMode: false, Android membisukan
+  // semua suara saat HP dalam mode getar/senyap, sehingga suara tidak terdengar sama sekali.
+  setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers', shouldPlayInBackground: false })
+    .catch(() => {});
+}
+
+function playerFor(name: SoundName) {
+  let player = players.get(name);
+  if (!player) {
+    player = createAudioPlayer(SOURCES[name]);
+    players.set(name, player);
+  }
+  return player;
+}
+
+/** Siapkan semua efek suara lebih awal agar ketukan pertama tidak hilang saat berkas masih dimuat. */
+export function preloadSounds() {
+  try {
+    setupAudioMode();
+    (Object.keys(SOURCES) as SoundName[]).forEach(playerFor);
+  } catch {
+    // Abaikan: suara hanya pelengkap.
+  }
+}
+
 /** Putar efek suara pendek. Gagal memutar suara tidak boleh mengganggu belajar. */
 export function playSound(name: SoundName) {
   try {
-    if (!audioModeReady) {
-      audioModeReady = true;
-      // Efek suara ikut tombol senyap HP dan tidak menghentikan musik dari aplikasi lain.
-      setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers' }).catch(() => {});
-    }
-    let player = players.get(name);
-    if (!player) {
-      player = createAudioPlayer(SOURCES[name]);
-      players.set(name, player);
-    }
-    player.seekTo(0).catch(() => {});
-    player.play();
+    setupAudioMode();
+    const player = playerFor(name);
+    player.seekTo(0).then(() => player.play(), () => player.play());
   } catch {
     // Abaikan: suara hanya pelengkap.
   }
